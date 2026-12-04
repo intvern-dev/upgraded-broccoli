@@ -2,10 +2,15 @@ cat << 'EOF' > install_bottles.sh
 #!/bin/bash
 set -e
 
+P="https://"
+H="dl.flathub.org"
+R_FILE="/repo/flathub.flatpakrepo"
+R_URL="/repo/"
+
 echo "=== Настройка быстрого репозитория Flathub ==="
 flatpak remote-delete fedora --force 2>/dev/null || true
-flatpak remote-add --if-not-exists flathub https://flathub.org
-sudo flatpak remote-modify --url=https://flathub.org flathub
+flatpak remote-add --if-not-exists flathub "${P}${H}${R_FILE}"
+sudo flatpak remote-modify --url="${P}${H}${R_URL}" flathub
 
 echo "=== Установка Bottles ==="
 flatpak install flathub com.usebottles.bottles -y
