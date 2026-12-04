@@ -1,1 +1,9 @@
-sudo bash -c 'echo "root=UUID=e542e4c0-777b-4f1f-b1aa-bac37665e80e ro rootflags=subvol=root rhgb quiet rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core nvidia-drm.modeset=1" > /etc/kernel/cmdline && sed -i "s|^GRUB_CMDLINE_LINUX=.*|GRUB_CMDLINE_LINUX=\"rhgb quiet rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core nvidia-drm.modeset=1\"|" /etc/default/grub && grubby --update-kernel=ALL --remove-args="nomodeset 3 nvidia-drm.fbdev=1 nouveau.modeset=1 nvidia_drm.modeset=1" --args="rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core nvidia-drm.modeset=1" && grub2-mkconfig -o /boot/grub2/grub.cfg && grubby --info=DEFAULT | grep args='
+sudo dnf upgrade -y kernel kernel-core kernel-modules kernel-modules-extra kernel-devel kernel-headers
+NEW_KERNEL=$(rpm -q --last kernel-core | head -n 1 | awk '{print $1}' | sed 's/kernel-core-//')
+echo "Новое ядро: $NEW_KERNEL"
+sudo akmods --kernels "$NEW_KERNEL" --force
+sudo dracut --kver "$NEW_KERNEL" --force
+sudo grubby --set-default="/boot/vmlinuz-${NEW_KERNEL}"
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+sudo grubby --default-kernel
+sudo reboot
