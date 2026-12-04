@@ -1,9 +1,16 @@
-sudo dnf upgrade -y kernel kernel-core kernel-modules kernel-modules-extra kernel-devel kernel-headers
-NEW_KERNEL=$(rpm -q --last kernel-core | head -n 1 | awk '{print $1}' | sed 's/kernel-core-//')
-echo "Новое ядро: $NEW_KERNEL"
-sudo akmods --kernels "$NEW_KERNEL" --force
-sudo dracut --kver "$NEW_KERNEL" --force
-sudo grubby --set-default="/boot/vmlinuz-${NEW_KERNEL}"
-sudo grub2-mkconfig -o /boot/grub2/grub.cfg
-sudo grubby --default-kernel
-sudo reboot
+cat << 'EOF' > install_bottles.sh
+#!/bin/bash
+set -e
+
+echo "=== Настройка быстрого репозитория Flathub ==="
+flatpak remote-delete fedora --force 2>/dev/null || true
+flatpak remote-add --if-not-exists flathub https://flathub.org
+sudo flatpak remote-modify --url=https://flathub.org flathub
+
+echo "=== Установка Bottles ==="
+flatpak install flathub com.usebottles.bottles -y
+
+echo "=== Готово! Запускаю Bottles... ==="
+flatpak run com.usebottles.bottles &
+EOF
+chmod +x install_bottles.sh && ./install_bottles.sh
